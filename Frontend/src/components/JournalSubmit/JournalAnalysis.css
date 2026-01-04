@@ -1,0 +1,498 @@
+/* Analysis Results View */
+.text-journal-panel .text-analysis-result {
+  background: white;
+  border-radius: var(--border-radius);
+  padding: 40px;
+  box-shadow: var(--card-shadow);
+  border: 1px solid #e5e7eb;
+  margin-top: 30px;
+  text-align: center;
+  animation: fadeIn 0.5s ease;
+}
+
+.text-journal-panel .analysis-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 25px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.text-journal-panel .analysis-header h3 {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* Emotion Pie Chart Styles */
+.text-journal-panel .emotion-chart-section {
+  background: white;
+  border-radius: 12px;
+  padding: 30px;
+  margin: 25px 0;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Two Emotions Section */
+.text-journal-panel .top-two-emotions-section {
+  margin: 25px 0;
+  padding: 25px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(59, 130, 246, 0.05));
+  border-radius: 16px;
+  border: 2px solid #e5e7eb;
+}
+
+.text-journal-panel .emotion-badge {
+  text-align: center;
+}
+
+.text-journal-panel .badge-label {
+  display: inline-block;
+  font-size: 16px;
+  font-weight: 600;
+  color: #6b7280;
+  background: white;
+  padding: 10px 24px;
+  border-radius: 25px;
+  margin-bottom: 25px;
+  border: 2px solid #e5e7eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.text-journal-panel .emotions-container {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.text-journal-panel .emotion-card {
+  background: white;
+  border-radius: 16px;
+  padding: 25px;
+  min-width: 220px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e5e7eb;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.text-journal-panel .emotion-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+}
+
+.text-journal-panel .emotion-rank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.text-journal-panel .rank-number {
+  font-size: 32px;
+  margin-bottom: 5px;
+}
+
+.text-journal-panel .rank-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.text-journal-panel .emotion-name {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 15px;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.text-journal-panel .emotion-percentage {
+  margin: 20px 0;
+}
+
+.text-journal-panel .percentage-bar {
+  height: 10px;
+  background: #e5e7eb;
+  border-radius: 5px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.text-journal-panel .percentage-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 1s ease;
+}
+
+.text-journal-panel .percentage-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* Analysis Suggestion */
+.text-journal-panel .analysis-suggestion {
+  background-color: #f8fafc;
+  border-radius: 16px;
+  padding: 30px;
+  margin-top: 30px;
+  border-left: 5px solid var(--accent-green);
+  text-align: left;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.text-journal-panel .analysis-suggestion h4 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 15px;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.text-journal-panel .analysis-suggestion p {
+  font-size: 16px;
+  color: var(--text-light);
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+
+/* User's Journal Display */
+.user-journal-display {
+  background: white;
+  border-radius: var(--border-radius);
+  padding: 30px;
+  box-shadow: var(--card-shadow);
+  border: 1px solid #e5e7eb;
+  margin-bottom: 30px;
+  animation: fadeIn 0.5s ease;
+}
+
+.journal-display-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #f3f4f6;
+}
+
+.journal-display-header h3 {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.journal-display-header .word-count {
+  font-size: 14px;
+  color: var(--text-light);
+  background: #f3f4f6;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+.journal-content {
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  line-height: 1.7;
+  font-size: 16px;
+  color: var(--text-main);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.journal-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.journal-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.journal-content::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.journal-content::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+.journal-content p {
+  margin: 0;
+  padding: 0;
+  line-height: 1.7;
+}
+
+/* Emotion colors for the pie chart section */
+.emotion-colors-legend {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  padding: 15px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.emotion-color-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 15px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.color-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+.emotion-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* Analysis Results Container */
+.text-analysis-result {
+  background: white;
+  border-radius: var(--border-radius);
+  padding: 40px;
+  box-shadow: var(--card-shadow);
+  border: 1px solid #e5e7eb;
+  margin-top: 30px;
+  text-align: center;
+  animation: fadeIn 0.5s ease;
+}
+
+/* Emotion Chart Section */
+.emotion-chart-section {
+  background: white;
+  border-radius: 12px;
+  padding: 30px;
+  margin: 25px 0;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-container {
+  position: relative;
+  height: 300px;
+  width: 100%;
+  margin: 0 auto 25px;
+  min-height: 300px;
+}
+
+/* Top Two Emotions Section */
+.top-two-emotions-section {
+  margin: 25px 0;
+  padding: 25px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(59, 130, 246, 0.05));
+  border-radius: 16px;
+  border: 2px solid #e5e7eb;
+}
+
+.emotion-badge {
+  text-align: center;
+}
+
+.badge-label {
+  display: inline-block;
+  font-size: 16px;
+  font-weight: 600;
+  color: #6b7280;
+  background: white;
+  padding: 10px 24px;
+  border-radius: 25px;
+  margin-bottom: 25px;
+  border: 2px solid #e5e7eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.emotions-container {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.emotion-card {
+  background: white;
+  border-radius: 16px;
+  padding: 25px;
+  min-width: 220px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e5e7eb;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.emotion-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+}
+
+.emotion-rank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.rank-number {
+  font-size: 32px;
+  margin-bottom: 5px;
+}
+
+.rank-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.emotion-name {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 15px;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.emotion-percentage {
+  margin: 20px 0;
+}
+
+.percentage-bar {
+  height: 10px;
+  background: #e5e7eb;
+  border-radius: 5px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.percentage-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 1s ease;
+}
+
+.percentage-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* Analysis Suggestion */
+.analysis-suggestion {
+  background-color: #f8fafc;
+  border-radius: 16px;
+  padding: 30px;
+  margin-top: 30px;
+  border-left: 5px solid var(--accent-green);
+  text-align: left;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.analysis-suggestion h4 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 15px;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.analysis-suggestion p {
+  font-size: 16px;
+  color: var(--text-light);
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .user-journal-display {
+    padding: 20px;
+  }
+  
+  .journal-display-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .journal-content {
+    max-height: 250px;
+    padding: 15px;
+  }
+  
+  .text-analysis-result {
+    padding: 25px;
+  }
+  
+  .emotion-chart-section {
+    padding: 20px;
+  }
+  
+  .chart-container {
+    height: 250px;
+  }
+  
+  .emotions-container {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  
+  .emotion-card {
+    width: 100%;
+    max-width: 280px;
+  }
+  
+  .emotion-name {
+    font-size: 24px;
+  }
+  
+  .percentage-value {
+    font-size: 20px;
+  }
+}

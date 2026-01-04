@@ -1,0 +1,310 @@
+/* ================= HOW IT WORKS SECTION - VERTICAL FLIP CARDS ================= */
+.how-it-works-section {
+    padding: 120px 0;
+    background-color: var(--bg);
+    position: relative;
+}
+
+.how-it-works-section .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.how-it-works-section .section-title {
+    margin-bottom: 60px;
+}
+
+/* Steps container with connecting line */
+.steps-container {
+    display: flex;
+    flex-direction: column;
+    max-width: 1000px;
+    margin: 0 auto;
+    position: relative;
+    padding-left: 40px;
+}
+
+.steps-container::before {
+    content: '';
+    position: absolute;
+    left: 80px;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--light-blue);
+    border-radius: 2px;
+    z-index: 1;
+}
+
+/* Individual step */
+.step {
+    display: flex;
+    align-items: center;
+    margin-bottom: 80px;
+    position: relative;
+    z-index: 2;
+}
+
+.step:last-child {
+    margin-bottom: 0;
+}
+
+/* Step number circle */
+.step-number {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--primary);
+    border: 4px solid var(--light-blue);
+    margin-right: 40px;
+    flex-shrink: 0;
+    z-index: 10;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.step:hover .step-number {
+    transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+/* Flip card container */
+.step-flip-card {
+    perspective: 1000px;
+    width: 100%;
+    height: 160px;
+    flex-grow: 1;
+    cursor: pointer;
+}
+
+/* Flip card inner container */
+.step-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: left;
+    transition: transform 0.8s;
+    transform-style: preserve-3d;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.step-flip-card:hover .step-card-inner {
+    transform: rotateX(180deg);
+}
+
+/* Front and back faces */
+.step-card-front, 
+.step-card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+/* Front card (text content) */
+.step-card-front {
+    background-color: white;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    padding: 0 30px;
+}
+
+.step-content {
+    flex-grow: 1;
+}
+
+.step-content h3 {
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+    color: var(--primary);
+}
+
+.step-content p {
+    color: var(--muted);
+    line-height: 1.6;
+    font-size: 1rem;
+}
+
+/* Back card (image content) */
+.step-card-back {
+    background-color: var(--primary);
+    color: white;
+    transform: rotateX(180deg);
+}
+
+/* Image styling */
+.step-image {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.step-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+    color: white;
+    padding: 30px;
+}
+
+.image-overlay h4 {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+    color: white;
+}
+
+.image-overlay p {
+    color: rgba(255,255,255,0.9);
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* Hover hint */
+.step-content::after {
+    content: "⤓";
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    color: var(--primary);
+    opacity: 0.6;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+}
+
+.step-flip-card:hover .step-content::after {
+    opacity: 1;
+    transform: translateY(5px);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .steps-container {
+        max-width: 800px;
+        padding-left: 30px;
+    }
+    
+    .steps-container::before {
+        left: 45px;
+    }
+    
+    .step-number {
+        width: 70px;
+        height: 70px;
+        font-size: 1.6rem;
+        margin-right: 30px;
+    }
+    
+    .step-flip-card {
+        height: 200px;
+    }
+    
+    .step-content h3 {
+        font-size: 1.4rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .how-it-works-section {
+        padding: 80px 0;
+    }
+    
+    .steps-container {
+        padding-left: 20px;
+    }
+    
+    .steps-container::before {
+        left: 35px;
+    }
+    
+    .step {
+        flex-direction: column;
+        align-items: flex-start;
+        margin-bottom: 100px;
+    }
+    
+    .step-number {
+        margin-right: 0;
+        margin-bottom: 20px;
+        width: 80px;
+        height: 80px;
+        font-size: 1.8rem;
+    }
+    
+    .step-flip-card {
+        width: 100%;
+        height: 220px;
+    }
+    
+    .step-card-front {
+        padding: 25px;
+    }
+    
+    .image-overlay {
+        padding: 20px;
+    }
+    
+    .image-overlay h4 {
+        font-size: 1.4rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .how-it-works-section .section-title h2 {
+        font-size: 2rem;
+    }
+    
+    .step-number {
+        width: 70px;
+        height: 70px;
+        font-size: 1.6rem;
+    }
+    
+    .step-flip-card {
+        height: 250px;
+    }
+    
+    .step-card-front {
+        padding: 20px;
+    }
+    
+    .step-content h3 {
+        font-size: 1.3rem;
+    }
+    
+    .step-content p {
+        font-size: 0.95rem;
+    }
+    
+    .image-overlay {
+        padding: 15px;
+    }
+    
+    .image-overlay h4 {
+        font-size: 1.2rem;
+    }
+    
+    .image-overlay p {
+        font-size: 0.9rem;
+    }
+}

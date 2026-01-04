@@ -1,0 +1,90 @@
+/* Widgets.css */
+.widgets {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.widget-card {
+  background: #f9f9f9;
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.widget-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.widget-card:nth-child(1) { 
+  background: #f0faeb; 
+}
+
+.widget-card:nth-child(2) { 
+  background: #eff6f3; 
+}
+
+.widget-card:nth-child(3) { 
+  background: #fdf2f5; 
+}
+
+.widget-text h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.widget-text span {
+  font-size: 12px;
+  color: #666;
+}
+
+.circle-progress {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent-green) 65%, #ddd 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.circle-progress::before {
+  content: "65%";
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  background: #f0faeb;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 40px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.play-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.play-btn:hover {
+  background-color: #333;
+  color: white;
+}

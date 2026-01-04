@@ -1,0 +1,11 @@
+{
+  "scripts": {
+    "dev": "cd frontend && npm run dev",
+    "backend": "cd backend && npm start",
+    "ml-server": "python setup_ml_server.py",
+    "start-all": "concurrently \"npm run backend\" \"npm run ml-server\" \"npm run dev\""
+  },
+  "dependencies": {
+    "chart.js": "^4.5.1"
+  }
+}

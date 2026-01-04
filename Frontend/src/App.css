@@ -1,0 +1,166 @@
+/* App.css - Base styles only */
+/* Animation keyframes */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.7); }
+  70% { box-shadow: 0 0 0 20px rgba(236, 72, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
+}
+
+@keyframes dotPulse {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-10px); }
+}
+
+.App {
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Hidden class */
+.hidden {
+  display: none !important;
+}
+
+/* Progress Container - Keep as global since used in multiple places */
+.progress-container {
+  width: 100%;
+  height: 6px;
+  background: #e5e7eb;
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 25px 0;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
+  width: 0%;
+  transition: width 0.5s ease;
+}
+
+/* Button Styles - Keep as global */
+.primary-btn {
+  padding: 16px 40px;
+  border-radius: 50px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent-green), #059669);
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto;
+}
+
+.primary-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+}
+
+.primary-btn:active {
+  transform: translateY(-1px);
+}
+
+.primary-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.back-btn {
+  margin-top: 30px;
+  padding: 14px 32px;
+  border-radius: 50px;
+  border: 1px solid #d1d5db;
+  background: white;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto;
+}
+
+.back-btn:hover {
+  background: #f9fafb;
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+}
+
+/* MOOD INSIGHT CARD - Keep as global since used in multiple places */
+.mood-insight-container {
+  max-width: 700px;
+  width: 100%;
+  margin: 0 auto;
+  animation: fadeIn 0.5s ease;
+  position: relative;
+  z-index: 1;
+}
+
+/* Listening animation - Keep as global */
+.listening-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.listening-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  animation: dotPulse 1.5s infinite ease-in-out;
+}
+
+.listening-dots span:nth-child(2) { 
+  animation-delay: 0.2s; 
+}
+
+.listening-dots span:nth-child(3) { 
+  animation-delay: 0.4s; 
+}
+
+/* Mood labels - Keep as global */
+.mood-label {
+  display: inline-block;
+  padding: 10px 24px;
+  border-radius: 50px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 30px;
+  letter-spacing: 0.5px;
+}
+
+.mood-calm { 
+  background-color: rgba(16, 185, 129, 0.1); 
+  color: var(--accent-green-dark); 
+}
+
+.mood-steady { 
+  background-color: rgba(59, 130, 246, 0.1); 
+  color: #1d4ed8; 
+}
+
+.mood-low { 
+  background-color: rgba(245, 158, 11, 0.1); 
+  color: #d97706; 
+}
+
+.mood-heavy { 
+  background-color: rgba(236, 72, 153, 0.1); 
+  color: #be185d; 
+}
