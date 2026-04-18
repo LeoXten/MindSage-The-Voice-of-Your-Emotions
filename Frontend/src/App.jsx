@@ -6,13 +6,11 @@ import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
 import DashboardPage from './pages/DashboardPage';
 import JournalSubmitPage from './pages/JournalSubmitPage';
+import HistoryPage from './pages/HistoryPage';
 import './App.css';
-
-
 
 function App() {
     useEffect(() => {
-        // Smooth scroll functionality for landing page
         const handleSmoothScroll = (e) => {
             if (e.target.tagName === 'A') {
                 const href = e.target.getAttribute('href');
@@ -30,7 +28,6 @@ function App() {
             }
         };
 
-        // Add smooth scroll to all anchor links
         document.addEventListener('click', handleSmoothScroll);
 
         return () => {
@@ -52,6 +49,11 @@ function App() {
                     <Route path="/journal" element={
                         <ProtectedRoute>
                             <JournalSubmitPage />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/history" element={
+                        <ProtectedRoute>
+                            <HistoryPage />
                         </ProtectedRoute>
                     } />
                     <Route path="*" element={<Navigate to="/" />} />

@@ -44,53 +44,140 @@ advice_model.eval()
 # ------------------------------
 # Advice generation
 # ------------------------------
+# def get_advice(emotion, journal_entry):
+#     emotion = emotion.lower()
+
+#     if emotion in ["anger", "hate"]:
+#         role = "wise mentor"
+#         task = "acknowledge the anger as protective and suggest one safe physical release"
+#     elif emotion == "sadness":
+#         role = "compassionate counselor"
+#         task = "acknowledge emotional pain and gently suggest one tiny self-care action"
+#     elif emotion in ["happiness", "fun", "enthusiasm", "love", "relief"]:
+#         role = "supportive life coach"
+#         task = "affirm the positive feeling and encourage savoring the moment"
+#     elif emotion == "surprise":
+#         role = "calm guide"
+#         task = "reassure safety and suggest slowing the breath naturally"
+#     else:
+#         role = "supportive guide"
+#         task = "offer grounded, non-judgmental reflection"
+
+#     prompt = f"""
+# SYSTEM:
+# You are a {role}. Your task is to {task}.
+# Give short, calm advice in 1–2 complete sentences.
+
+# USER:
+# {journal_entry}
+
+# ASSISTANT:
+# """
+
+#     inputs = advice_tokenizer(prompt, return_tensors="pt")
+
+#     with torch.no_grad():
+#         outputs = advice_model.generate(
+#             **inputs,
+#             max_new_tokens=120,
+#             do_sample=False,
+#             repetition_penalty=1.4,
+#             no_repeat_ngram_size=4
+#         )
+
+#     output = advice_tokenizer.decode(outputs[0], skip_special_tokens=True).strip()
+
+#     if "ASSISTANT:" in output:
+#         output = output.split("ASSISTANT:")[-1].strip()
+
+#     return output
+
+
+
+import requests
+
+API_KEY = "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"
+
 def get_advice(emotion, journal_entry):
     emotion = emotion.lower()
 
-    if emotion in ["anger", "hate"]:
+    if emotion in ["angry"]:
         role = "wise mentor"
-        task = "acknowledge the anger as protective and suggest one safe physical release"
-    elif emotion == "sadness":
+        task = "acknowledge anger and suggest a safe release"
+
+    elif emotion == "sad":
         role = "compassionate counselor"
-        task = "acknowledge emotional pain and gently suggest one tiny self-care action"
-    elif emotion in ["happiness", "fun", "enthusiasm", "love", "relief"]:
+        task = "acknowledge pain and suggest small self-care"
+
+    elif emotion in ["happy", "relief"]:
         role = "supportive life coach"
-        task = "affirm the positive feeling and encourage savoring the moment"
+        task = "affirm positive feeling and encourage savoring"
+
     elif emotion == "surprise":
         role = "calm guide"
-        task = "reassure safety and suggest slowing the breath naturally"
+        task = "reassure and suggest slowing down"
+
+    elif emotion == "fear":
+        role = "calm protector"
+        task = "acknowledge fear and guide grounding"
+
+    elif emotion == "disgust":
+        role = "grounded supporter"
+        task = "acknowledge discomfort and suggest distance"
+
+    elif emotion == "neutral":
+        role = "reflective listener"
+        task = "encourage gentle awareness"
+
     else:
         role = "supportive guide"
-        task = "offer grounded, non-judgmental reflection"
+        task = "offer grounded reflection"
 
     prompt = f"""
-SYSTEM:
-You are a {role}. Your task is to {task}.
-Give short, calm advice in 1–2 complete sentences.
+You are a {role}.
+Your task: {task}
 
-USER:
-{journal_entry}
+User: {journal_entry}
 
-ASSISTANT:
+Give calm, human-like advice in 3-4 sentences.
 """
 
-    inputs = advice_tokenizer(prompt, return_tensors="pt")
-
-    with torch.no_grad():
-        outputs = advice_model.generate(
-            **inputs,
-            max_new_tokens=120,
-            do_sample=False,
-            repetition_penalty=1.4,
-            no_repeat_ngram_size=4
+    try:
+        response = requests.post(
+            "https://openrouter.ai/api/v1/chat/completions",
+            headers={
+                "Authorization": f"Bearer {API_KEY}",
+                "Content-Type": "application/json",
+                "HTTP-Referer": "http://localhost",
+                "X-Title": "emotion-app"
+            },
+            json={
+                "model": "meta-llama/llama-3.2-3b-instruct",
+                "messages": [
+                    {"role": "system", "content": "You are a professional mental health assistant."},
+                    {"role": "user", "content": prompt}
+                ],
+                "max_tokens": 80,
+                "temperature": 0.8
+            }
         )
 
-    output = advice_tokenizer.decode(outputs[0], skip_special_tokens=True).strip()
+        data = response.json()
 
-    if "ASSISTANT:" in output:
-        output = output.split("ASSISTANT:")[-1].strip()
+        # DEBUG (optional)
+        # print(data)
 
-    return output
+        if "choices" not in data:
+            return "API Error: " + str(data)
+
+        return data["choices"][0]["message"]["content"]
+
+    except Exception as e:
+        return "Error: " + str(e)
+
+
+
+
 
 # ------------------------------
 # Main app logic

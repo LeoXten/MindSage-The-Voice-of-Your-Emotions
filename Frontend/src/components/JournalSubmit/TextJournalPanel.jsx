@@ -5,6 +5,7 @@ import './TextJournalPanel.css'
 import { journalAPI } from '../../utils/api'
 import { useAuth } from '../../contexts/AuthContext'
 import EmotionPieChart from './EmotionPieChart'
+import AnalyzingLoader from './AnalyzingLoader'
 
 // ML Server URL
 const ML_SERVER_URL = 'http://localhost:5001'
@@ -13,6 +14,8 @@ const TextJournalPanel = ({ onBack, onAnalyzeComplete }) => {
   const { currentUser } = useAuth()
   const [text, setText] = useState('')
   const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [isAnalysisComplete, setIsAnalysisComplete] = useState(false)
+  const [pendingAnalysisResult, setPendingAnalysisResult] = useState(null)
   const [analysisResult, setAnalysisResult] = useState(null)
   const [wordCount, setWordCount] = useState(0)
   const [mlServerStatus, setMlServerStatus] = useState('unknown')
@@ -52,7 +55,7 @@ const TextJournalPanel = ({ onBack, onAnalyzeComplete }) => {
         throw new Error(data.error || 'ML analysis failed')
       }
 
-      // Get top two emotions
+      // Get top two emotions safely
       const topTwoEmotions = data.emotions.slice(0, 2).map(e => ({
         emotion: e.emotion,
         percentage: e.percentage
@@ -74,8 +77,8 @@ const TextJournalPanel = ({ onBack, onAnalyzeComplete }) => {
   const getDefaultSuggestion = (emotions) => {
     // If we have two emotions, generate a combined suggestion
     if (emotions && emotions.length >= 2) {
-      const primary = emotions[0].emotion.toLowerCase()
-      const secondary = emotions[1].emotion.toLowerCase()
+      const primary = emotions.emotion.toLowerCase()
+      const secondary = emotions.emotion.toLowerCase()
       
       const combinedSuggestions = {
         'happy_calm': "You seem to be in a wonderfully balanced state of happiness and calm. This is perfect for reflection and gratitude journaling.",
@@ -96,7 +99,7 @@ const TextJournalPanel = ({ onBack, onAnalyzeComplete }) => {
     }
 
     // Fallback to single emotion suggestions
-    const emotion = emotions && emotions.length > 0 ? emotions[0].emotion.toLowerCase() : 'neutral'
+    const emotion = emotions && emotions.length > 0 ? emotions.emotion.toLowerCase() : 'neutral'
     
     const suggestions = {
       'happy': "Your positive energy is wonderful! Consider documenting what brought you this joy so you can revisit it later.",
@@ -118,162 +121,166 @@ const TextJournalPanel = ({ onBack, onAnalyzeComplete }) => {
     return suggestions[emotion] || suggestions.neutral
   }
 
-  // ... (keep existing imports and code until analyzeText function)
+  const analyzeText = async () => {
+    if (!text.trim()) {
+      alert("Please write something in your journal before analyzing.")
+      return
+    }
 
-const analyzeText = async () => {
-  if (!text.trim()) {
-    alert("Please write something in your journal before analyzing.")
-    return
-  }
+    if (wordCount < 3) {
+      alert("Please write at least a few words to get a meaningful analysis.")
+      return
+    }
 
-  if (wordCount < 3) {
-    alert("Please write at least a few words to get a meaningful analysis.")
-    return
-  }
+    if (text.length > 10000) {
+      alert("Journal entry is too long. Please keep it under 10,000 characters.")
+      return
+    }
 
-  // Validate text length
-  if (text.length > 10000) {
-    alert("Journal entry is too long. Please keep it under 10,000 characters.")
-    return
-  }
+    // Switch UI to Loader State
+    setIsAnalyzing(true)
+    setIsAnalysisComplete(false)
+    setAnalysisResult(null)
+    setPendingAnalysisResult(null)
 
-  setIsAnalyzing(true)
-  setAnalysisResult(null)
-
-  try {
-    let analysisData = null
-    
-    // Try ML analysis first
     try {
-      console.log('🤖 Attempting ML analysis...')
-      const mlResult = await analyzeWithML(text)
+      let analysisData = null
       
-      analysisData = {
-        topEmotion: mlResult.topEmotion,
-        emotions: mlResult.emotions,
-        topTwoEmotions: mlResult.topTwoEmotions,
-        suggestion: mlResult.suggestion,
-        mlAnalysis: true
+      try {
+        console.log('🤖 Attempting ML analysis...')
+        const mlResult = await analyzeWithML(text)
+        
+        analysisData = {
+          topEmotion: mlResult.topEmotion,
+          emotions: mlResult.emotions,
+          topTwoEmotions: mlResult.topTwoEmotions,
+          suggestion: mlResult.suggestion,
+          mlAnalysis: true
+        }
+        
+        setMlServerStatus('connected')
+      } catch (mlError) {
+        console.warn('⚠️ ML analysis failed, using fallback:', mlError.message)
+        setMlServerStatus('disconnected')
+        
+        const detectedEmotion = detectEmotionFromText(text)
+        const secondEmotion = getSecondaryEmotion(text, detectedEmotion)
+        
+        const fallbackEmotions = [
+          { emotion: detectedEmotion, percentage: 65, score: 0.65 },
+          { emotion: secondEmotion, percentage: 25, score: 0.25 },
+          { emotion: 'other', percentage: 10, score: 0.1 }
+        ]
+        
+        const fallbackTopTwo = [
+          { emotion: detectedEmotion, percentage: 65 },
+          { emotion: secondEmotion, percentage: 25 }
+        ]
+        
+        analysisData = {
+          topEmotion: detectedEmotion,
+          emotions: fallbackEmotions,
+          topTwoEmotions: fallbackTopTwo,
+          suggestion: getDefaultSuggestion(fallbackTopTwo),
+          mlAnalysis: false
+        }
       }
-      
-      setMlServerStatus('connected')
-    } catch (mlError) {
-      console.warn('⚠️ ML analysis failed, using fallback:', mlError.message)
-      setMlServerStatus('disconnected')
-      
-      // Fallback to keyword-based detection
-      const detectedEmotion = detectEmotionFromText(text)
-      const secondEmotion = getSecondaryEmotion(text, detectedEmotion)
-      
-      // Create emotion distribution for fallback
-      const fallbackEmotions = [
-        { emotion: detectedEmotion, percentage: 65, score: 0.65 },
-        { emotion: secondEmotion, percentage: 25, score: 0.25 },
-        { emotion: 'other', percentage: 10, score: 0.1 }
-      ]
-      
-      const fallbackTopTwo = [
-        { emotion: detectedEmotion, percentage: 65 },
-        { emotion: secondEmotion, percentage: 25 }
-      ]
-      
-      analysisData = {
-        topEmotion: detectedEmotion,
-        emotions: fallbackEmotions,
-        topTwoEmotions: fallbackTopTwo,
-        suggestion: getDefaultSuggestion(fallbackTopTwo),
-        mlAnalysis: false
+
+      if (analysisData.suggestion && analysisData.suggestion.length > 5000) {
+        console.warn('Suggestion is very long, truncating for database');
+        analysisData.suggestion = analysisData.suggestion.substring(0, 5000);
       }
-    }
 
-    // Validate suggestion length
-    if (analysisData.suggestion && analysisData.suggestion.length > 5000) {
-      console.warn('Suggestion is very long, truncating for database');
-      analysisData.suggestion = analysisData.suggestion.substring(0, 5000);
-    }
+      // Safe emotion parsing (Prevents the "Cannot read properties of undefined" error)
+      const primaryEmotionStr = analysisData.topEmotion?.toLowerCase() || 'neutral'
+      const secondaryEmotionStr = analysisData.topTwoEmotions?.emotion?.toLowerCase() || ''
 
-    // Prepare journal data
-    const journalData = {
-      text: text,  // Full text
-      mood: analysisData.topEmotion.toLowerCase(),
-      emotionAnalysis: {
-        primaryEmotion: analysisData.topEmotion.toLowerCase(),
-        secondaryEmotion: analysisData.topTwoEmotions[1]?.emotion.toLowerCase() || '',
+      const journalData = {
+        text: text,
+        mood: primaryEmotionStr,
+        emotionAnalysis: {
+          primaryEmotion: primaryEmotionStr,
+          secondaryEmotion: secondaryEmotionStr,
+          emotions: analysisData.emotions,
+          topTwoEmotions: analysisData.topTwoEmotions,
+          confidence: analysisData.topTwoEmotions?.percentage || 0,
+          suggestion: analysisData.suggestion,
+          analyzedAt: new Date()
+        },
+        type: 'text',
+        tags: [
+          primaryEmotionStr,
+          secondaryEmotionStr,
+          'text-journal',
+          analysisData.mlAnalysis ? 'ml-analyzed' : 'fallback'
+        ].filter(Boolean)
+      }
+
+      console.log('📤 Sending to backend...');
+
+      let savedJournal = null
+      try {
+        const token = await currentUser.getIdToken();
+
+const response = await fetch('http://localhost:5000/api/journals', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`,
+    'x-fallback-uid': currentUser.uid   // 🔥 CRITICAL FIX
+  },
+  body: JSON.stringify(journalData)
+});
+
+const savedJournal = await response.json();
+        savedJournal = response.data
+        console.log('💾 Journal saved successfully:', savedJournal._id)
+      } catch (saveError) {
+        console.error('❌ Failed to save journal:', saveError.message)
+      }
+
+      // Save to pending state to wait for loader to finish
+      setPendingAnalysisResult({
+        topEmotion: analysisData.topEmotion,
         emotions: analysisData.emotions,
         topTwoEmotions: analysisData.topTwoEmotions,
-        confidence: analysisData.topTwoEmotions[0]?.percentage || 0,
-        suggestion: analysisData.suggestion,  // Full suggestion
-        analyzedAt: new Date()
-      },
-      type: 'text',
-      tags: [
-        analysisData.topEmotion.toLowerCase(),
-        analysisData.topTwoEmotions[1]?.emotion.toLowerCase(),
-        'text-journal',
-        analysisData.mlAnalysis ? 'ml-analyzed' : 'fallback'
-      ].filter(Boolean)
+        suggestion: analysisData.suggestion,
+        journalId: savedJournal ? savedJournal._id : null,
+        mlAnalysis: analysisData.mlAnalysis,
+        timestamp: new Date().toISOString(),
+        userText: text
+      })
+
+      // Tell the loader the backend is done
+      setIsAnalysisComplete(true)
+
+    } catch (error) {
+      console.error('❌ Error during text analysis:', error)
+      alert('Analysis failed. Please try again.')
+      setIsAnalyzing(false)
+      setIsAnalysisComplete(false)
     }
-
-    console.log('📤 Sending to backend:', {
-      textLength: text.length,
-      suggestionLength: analysisData.suggestion.length,
-      emotionsCount: analysisData.emotions.length
-    });
-
-    let savedJournal = null
-    try {
-      const response = await journalAPI.createJournal(journalData)
-      savedJournal = response.data
-      console.log('💾 Journal saved successfully:', savedJournal._id)
-      console.log('✅ Stored text length:', savedJournal.text.length)
-      console.log('✅ Stored suggestion length:', savedJournal.emotionAnalysis.suggestion.length)
-      
-      // Verify storage
-      if (savedJournal.text.length !== text.length) {
-        console.error('❌ Text was truncated during storage!')
-        console.error('Original:', text.length, 'characters')
-        console.error('Stored:', savedJournal.text.length, 'characters')
-      } else {
-        console.log('✓ Text stored completely')
-      }
-    } catch (saveError) {
-      console.error('❌ Failed to save journal:', saveError.message)
-      if (saveError.response?.data?.error) {
-        console.error('Server error:', saveError.response.data.error)
-      }
-    }
-
-    // Set analysis result
-setAnalysisResult({
-  topEmotion: analysisData.topEmotion,
-  emotions: analysisData.emotions,
-  topTwoEmotions: analysisData.topTwoEmotions,
-  suggestion: analysisData.suggestion,
-  journalId: savedJournal ? savedJournal._id : null,
-  mlAnalysis: analysisData.mlAnalysis,
-  timestamp: new Date().toISOString(),
-  userText: text  // Store user's text locally too
-})
-
-// Pass FULL analysis result to parent component
-if (onAnalyzeComplete) {
-  onAnalyzeComplete({
-    topEmotion: analysisData.topEmotion.toLowerCase(),
-    suggestion: analysisData.suggestion,
-    emotions: analysisData.emotions,
-    topTwoEmotions: analysisData.topTwoEmotions,
-    userText: text  // Pass the user's original text
-  })
-}
-  } catch (error) {
-    console.error('❌ Error during text analysis:', error)
-    alert('Analysis failed. Please try again.')
-  } finally {
-    setIsAnalyzing(false)
   }
-}
 
-  // Fallback detection function for primary emotion
+  // Called automatically when the loader hits 100%
+  const handleLoaderFinish = () => {
+    setIsAnalyzing(false)
+    
+    if (pendingAnalysisResult) {
+      setAnalysisResult(pendingAnalysisResult)
+
+      if (onAnalyzeComplete) {
+        onAnalyzeComplete({
+          topEmotion: (pendingAnalysisResult.topEmotion || 'neutral').toLowerCase(),
+          suggestion: pendingAnalysisResult.suggestion,
+          emotions: pendingAnalysisResult.emotions,
+          topTwoEmotions: pendingAnalysisResult.topTwoEmotions,
+          userText: pendingAnalysisResult.userText
+        })
+      }
+    }
+  }
+
   const detectEmotionFromText = (text) => {
     const textLower = text.toLowerCase()
     
@@ -309,7 +316,6 @@ if (onAnalyzeComplete) {
     return maxCount === 0 ? 'neutral' : maxEmotion
   }
 
-  // Helper function to get secondary emotion
   const getSecondaryEmotion = (text, primaryEmotion) => {
     const textLower = text.toLowerCase()
     
@@ -329,7 +335,7 @@ if (onAnalyzeComplete) {
     let secondaryCount = 0
 
     Object.keys(emotionKeywords).forEach(emotion => {
-      if (emotion === primaryEmotion) return // Skip primary emotion
+      if (emotion === primaryEmotion) return 
       
       counts[emotion] = 0
       emotionKeywords[emotion].forEach(keyword => {
@@ -348,30 +354,21 @@ if (onAnalyzeComplete) {
   }
 
   const getButtonText = () => {
-    if (isAnalyzing) return "Analyzing with AI..."
-    if (analysisResult) return "Analyze Again"
     if (wordCount < 10) return "Analyze My Journal"
     if (wordCount >= 10 && wordCount < 50) return "Ready to Analyze"
     return "Analyze with AI (Great Detail!)"
   }
 
-  // Emotion color mapping
   const emotionColors = {
-    'happy': '#10B981',
-    'happiness': '#10B981',
-    'joy': '#10B981',
-    'sad': '#3B82F6',
-    'sadness': '#3B82F6',
-    'anger': '#EF4444',
-    'angry': '#EF4444',
-    'fear': '#8B5CF6',
-    'anxious': '#8B5CF6',
+    'happy': '#10B981', 'happiness': '#10B981', 'joy': '#10B981',
+    'sad': '#3B82F6', 'sadness': '#3B82F6',
+    'anger': '#EF4444', 'angry': '#EF4444',
+    'fear': '#8B5CF6', 'anxious': '#8B5CF6',
     'surprise': '#F59E0B',
     'love': '#EC4899',
     'neutral': '#6B7280',
     'calm': '#059669',
-    'excited': '#F97316',
-    'enthusiasm': '#F97316',
+    'excited': '#F97316', 'enthusiasm': '#F97316',
     'hate': '#DC2626',
     'relief': '#06B6D4',
     'fun': '#8B5CF6'
@@ -384,37 +381,38 @@ if (onAnalyzeComplete) {
         <p>Write freely about your day, thoughts, or feelings. Our AI will analyze your emotions and provide personalized insights.</p>
       </div>
       
-      <div className="text-journal-area">
-        <textarea 
-          className="journal-textarea" 
-          placeholder="Write your thoughts here..."
-          value={text}
-          onChange={handleTextChange}
+      {isAnalyzing ? (
+        <AnalyzingLoader 
+          isComplete={isAnalysisComplete} 
+          onCompleteFinish={handleLoaderFinish} 
+          journalType="text" 
         />
-        <div className="text-counter">
-          <span>{wordCount}</span> words
-        </div>
-      </div>
-      
-      <button 
-        className="primary-btn" 
-        onClick={analyzeText}
-        disabled={isAnalyzing}
-      >
-        {isAnalyzing ? (
-          <>
-            <FontAwesomeIcon icon={faBrain} spin />
-            <span>Analyzing with AI...</span>
-          </>
-        ) : (
-          <>
+      ) : (
+        <>
+          <div className="text-journal-area">
+            <textarea 
+              className="journal-textarea" 
+              placeholder="Write your thoughts here..."
+              value={text}
+              onChange={handleTextChange}
+            />
+            <div className="text-counter">
+              <span>{wordCount}</span> words
+            </div>
+          </div>
+          
+          <button 
+            className="primary-btn" 
+            onClick={analyzeText}
+            disabled={isAnalyzing}
+          >
             <FontAwesomeIcon icon={faBrain} />
             <span>{getButtonText()}</span>
-          </>
-        )}
-      </button>
+          </button>
+        </>
+      )}
       
-      {analysisResult && (
+      {analysisResult && !isAnalyzing && (
         <div className="text-analysis-result">
           <div className="analysis-header">
             <FontAwesomeIcon icon={faChartLine} />
@@ -434,12 +432,10 @@ if (onAnalyzeComplete) {
             )}
           </div>
           
-          {/* Emotion Pie Chart Section */}
           <div className="emotion-chart-section">
             <EmotionPieChart emotions={analysisResult.emotions} />
           </div>
           
-          {/* Top Two Emotions Display */}
           <div className="top-two-emotions-section">
             <div className="emotion-badge">
               <span className="badge-label">Top Two Emotions Detected</span>
@@ -452,7 +448,7 @@ if (onAnalyzeComplete) {
                     </div>
                     <div 
                       className="emotion-name"
-                      style={{ color: emotionColors[emotionData.emotion.toLowerCase()] || '#6B7280' }}
+                      style={{ color: emotionColors[emotionData.emotion?.toLowerCase()] || '#6B7280' }}
                     >
                       {emotionData.emotion}
                     </div>
@@ -462,7 +458,7 @@ if (onAnalyzeComplete) {
                           className="percentage-fill"
                           style={{ 
                             width: `${emotionData.percentage}%`,
-                            background: emotionColors[emotionData.emotion.toLowerCase()] || '#6B7280'
+                            background: emotionColors[emotionData.emotion?.toLowerCase()] || '#6B7280'
                           }}
                         ></div>
                       </div>
@@ -498,14 +494,18 @@ if (onAnalyzeComplete) {
         </div>
       )}
       
-      <div className="progress-container">
-        <div className="progress-bar" style={{ width: analysisResult ? '100%' : '66%' }}></div>
-      </div>
+      {!isAnalyzing && (
+        <div className="progress-container">
+          <div className="progress-bar" style={{ width: analysisResult ? '100%' : '66%' }}></div>
+        </div>
+      )}
       
-      <button className="back-btn" onClick={onBack}>
-        <FontAwesomeIcon icon={faArrowLeft} />
-        Back to journal options
-      </button>
+      {!isAnalyzing && (
+        <button className="back-btn" onClick={onBack}>
+          <FontAwesomeIcon icon={faArrowLeft} />
+          Back to journal options
+        </button>
+      )}
     </div>
   )
 }

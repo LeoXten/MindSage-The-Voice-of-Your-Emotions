@@ -49,6 +49,23 @@ try {
     userRoutes.post('/initialize', (req, res) => res.json({ error: 'Users module not loaded' }));
 }
 
+
+// Add this below your existing journalRoutes and userRoutes try/catch blocks
+let eventRoutes;
+try {
+    eventRoutes = require('./routes/events');
+} catch (error) {
+    console.error('❌ Failed to load events routes:', error.message);
+    eventRoutes = express.Router();
+    eventRoutes.all('*', (req, res) => res.json({ error: 'Events module not loaded' }));
+}
+
+// Add this line where your other app.use routes are located
+app.use('/api/events', eventRoutes);
+
+
+
+
 // Routes
 app.use('/api/journals', journalRoutes);
 app.use('/api/users', userRoutes);

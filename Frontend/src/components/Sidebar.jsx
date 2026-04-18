@@ -24,6 +24,8 @@ const Sidebar = ({ activePage, setActivePage }) => {
       navigate('/dashboard')
     } else if (page === 'journal') {
       navigate('/journal')
+    } else if (page === 'history') {
+      navigate('/history')
     }
   }
 
