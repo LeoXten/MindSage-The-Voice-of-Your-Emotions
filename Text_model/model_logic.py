@@ -96,7 +96,7 @@ advice_model.eval()
 
 import requests
 
-API_KEY = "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"
+API_KEY = "apikey"
 
 def get_advice(emotion, journal_entry):
     emotion = emotion.lower()
